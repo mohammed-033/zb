@@ -3,30 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>d4_c12</title>
+  <title>d4_c12 — P3R Daily Focus & Calendar</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,900;1,800;1,900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&display=swap');
 
     :root {
       --deep: #020c24;
+      --navy: #06183d;
       --blue: #1b8cff;
       --cyan: #5ce1ff;
+      --ice: #c9f5ff;
       --white: #ffffff;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      height: 100vh;
-      overflow: hidden;
+      min-height: 100vh;
+      overflow-x: hidden;
       background: #040711;
       font-family: 'Montserrat', sans-serif;
       display: flex;
       align-items: center;
       justify-content: flex-end;
       color: var(--white);
+      padding: 24px;
     }
 
+    body.p3r-active {
+      display: block;
+      padding: 0;
+      background: radial-gradient(circle at 18% 22%, #0a2a66 0%, #030b1f 55%, #010510 100%);
+    }
+
+    /* خلفية الموجات المتحركة */
     .bg-img {
       position: fixed;
       inset: 0;
@@ -37,10 +47,55 @@
       filter: url(#ripple);
       animation: floatBg 10s ease-in-out infinite alternate;
       pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    body.p3r-active .bg-img {
+      opacity: 0.14;
+      object-fit: cover;
+      object-position: center;
     }
 
     @keyframes floatBg {
       to { transform: scale(1.03) translate(-10px, -8px); }
+    }
+
+    /* شرائط هندسية خلفية لصفحة P3R */
+    .p3r-deco {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    body.p3r-active .p3r-deco {
+      display: block;
+    }
+
+    .p3r-deco::before {
+      content: "";
+      position: absolute;
+      top: -15%;
+      right: -8%;
+      width: 44vw;
+      height: 130vh;
+      background: linear-gradient(180deg, rgba(27, 140, 255, 0.18), rgba(92, 225, 255, 0.04));
+      transform: skewX(-16deg);
+      border-left: 3px solid rgba(92, 225, 255, 0.35);
+    }
+
+    .p3r-deco::after {
+      content: "S.E.E.S. // DAILY SCHEDULE";
+      position: fixed;
+      bottom: 18px;
+      left: 24px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 3px;
+      color: rgba(92, 225, 255, 0.35);
     }
 
     .right-panel {
@@ -52,8 +107,14 @@
       height: 100vh;
       background: var(--deep);
       z-index: 1;
+      transition: opacity 0.35s ease;
     }
 
+    body.p3r-active .right-panel {
+      display: none;
+    }
+
+    /* ساعة صفحة البداية */
     .clock {
       position: fixed;
       top: 26px;
@@ -61,6 +122,10 @@
       z-index: 10;
       text-align: right;
       font-style: italic;
+    }
+
+    body.p3r-active .clock {
+      display: none;
     }
 
     .date { font-size: 1.9rem; font-weight: 900; line-height: 1; }
@@ -79,6 +144,7 @@
       box-shadow: 4px 4px 0 var(--blue);
     }
 
+    /* شاشة تسجيل الدخول */
     .login-box {
       position: relative;
       z-index: 10;
@@ -87,7 +153,11 @@
       margin-right: 16vw;
     }
 
-    .header { margin-bottom: 26px; transform: skewX(-12deg); }
+    body.p3r-active .login-box {
+      display: none;
+    }
+
+    .header { margin-bottom: 24px; transform: skewX(-12deg); }
     .header h1 { font-size: 2.9rem; font-weight: 900; font-style: italic; line-height: 0.95; }
     .header span {
       display: inline-block;
@@ -100,7 +170,7 @@
       letter-spacing: 2.5px;
     }
 
-    .field { margin-bottom: 18px; transform: skewX(-14deg); transition: transform 0.2s; }
+    .field { margin-bottom: 16px; transform: skewX(-14deg); transition: transform 0.2s; }
     .field:focus-within { transform: skewX(-14deg) translateX(12px); }
 
     label {
@@ -113,14 +183,15 @@
       letter-spacing: 2px;
     }
 
-    input {
+    input[type="text"],
+    input[type="password"] {
       width: 100%;
-      padding: 15px 22px;
+      padding: 14px 20px;
       background: rgba(255, 255, 255, 0.06);
       border: 2px solid rgba(92, 225, 255, 0.5);
       border-left: 8px solid var(--cyan);
       color: var(--white);
-      font: italic 800 1.05rem 'Montserrat', sans-serif;
+      font: italic 800 1rem 'Montserrat', sans-serif;
       outline: none;
       transition: 0.2s;
     }
@@ -135,33 +206,633 @@
     }
     input:focus::placeholder { color: rgba(2, 12, 36, 0.45); }
 
-    button {
+    .btn-primary {
       width: 100%;
-      margin-top: 24px;
-      padding: 16px 26px;
+      margin-top: 16px;
+      padding: 15px 24px;
       background: var(--white);
       color: var(--deep);
       border: none;
-      font: italic 900 1.2rem 'Montserrat', sans-serif;
+      font: italic 900 1.15rem 'Montserrat', sans-serif;
       letter-spacing: 2px;
       cursor: pointer;
       transform: skewX(-14deg);
       box-shadow: 10px 10px 0 var(--blue);
       display: flex;
       justify-content: space-between;
+      align-items: center;
       transition: 0.2s;
     }
 
-    button:hover {
+    .btn-primary:hover {
       background: var(--cyan);
-      transform: skewX(-14deg) translateX(12px);
+      transform: skewX(-14deg) translateX(10px);
       box-shadow: 12px 12px 0 var(--white);
     }
 
+    .divider {
+      margin: 18px 0 14px;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: rgba(255, 255, 255, 0.55);
+      transform: skewX(-14deg);
+    }
+
+    .btn-google {
+      width: 100%;
+      padding: 13px 20px;
+      background: rgba(2, 12, 36, 0.9);
+      color: var(--white);
+      border: 2px solid rgba(92, 225, 255, 0.65);
+      font: 800 0.95rem 'Montserrat', sans-serif;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transform: skewX(-14deg);
+      box-shadow: 8px 8px 0 rgba(27, 140, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: 0.2s;
+    }
+
+    .btn-google:hover {
+      background: var(--white);
+      color: var(--deep);
+      border-color: var(--white);
+      transform: skewX(-14deg) translateX(8px);
+      box-shadow: 10px 10px 0 var(--cyan);
+    }
+
+    /* =========================================================
+       صفحة P3R: التقويم + لوحة المهام اليومية
+       ========================================================= */
+    .p3r-screen {
+      display: none;
+      position: relative;
+      z-index: 5;
+      min-height: 100vh;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 26px 28px 48px;
+      animation: p3rEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body.p3r-active .p3r-screen {
+      display: block;
+    }
+
+    @keyframes p3rEnter {
+      from { opacity: 0; transform: translateY(18px) skewX(-2deg); }
+      to { opacity: 1; transform: translateY(0) skewX(0); }
+    }
+
+    /* الشريط العلوي P3R HUD */
+    .p3r-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .p3r-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .p3r-tag {
+      display: inline-block;
+      width: fit-content;
+      padding: 4px 14px;
+      background: var(--cyan);
+      color: var(--deep);
+      font-size: 0.72rem;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 2.5px;
+      transform: skewX(-14deg);
+      box-shadow: 4px 4px 0 var(--blue);
+    }
+
+    .p3r-title {
+      font-size: 2.2rem;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 1px;
+      text-shadow: 3px 3px 0 rgba(27, 140, 255, 0.45);
+    }
+
+    .p3r-user-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .user-pill {
+      padding: 6px 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border-left: 4px solid var(--cyan);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ice);
+      transform: skewX(-12deg);
+    }
+
+    .btn-logout {
+      padding: 7px 16px;
+      background: var(--white);
+      color: var(--deep);
+      border: none;
+      font: italic 900 0.76rem 'Montserrat', sans-serif;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      transform: skewX(-14deg);
+      box-shadow: 4px 4px 0 var(--blue);
+      transition: 0.2s;
+    }
+
+    .btn-logout:hover {
+      background: var(--cyan);
+      transform: skewX(-14deg) translateX(4px);
+    }
+
+    /* بطاقة الوقت على يمين HUD مثل P3R */
+    .p3r-status-hud {
+      background: rgba(2, 12, 36, 0.85);
+      border: 2px solid rgba(92, 225, 255, 0.55);
+      padding: 12px 22px;
+      transform: skewX(-12deg);
+      box-shadow: 8px 8px 0 var(--blue);
+      text-align: right;
+    }
+
+    .hud-period {
+      display: inline-block;
+      padding: 2px 10px;
+      background: var(--white);
+      color: var(--deep);
+      font-size: 0.75rem;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 1.5px;
+      margin-bottom: 6px;
+    }
+
+    .hud-live-time {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--cyan);
+      letter-spacing: 1.5px;
+    }
+
+    /* =========================================================
+       شريط تقويم P3R التفاعلي (P3R Calendar Strip)
+       ========================================================= */
+    .p3r-calendar-box {
+      background: rgba(2, 12, 36, 0.88);
+      border: 2px solid rgba(92, 225, 255, 0.45);
+      box-shadow: 10px 10px 0 rgba(27, 140, 255, 0.4);
+      padding: 18px 22px;
+      margin-bottom: 26px;
+    }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .cal-month-title {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      font-style: italic;
+    }
+
+    .cal-month-num {
+      font-size: 2.3rem;
+      font-weight: 900;
+      color: var(--cyan);
+      line-height: 1;
+    }
+
+    .cal-month-name {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--white);
+    }
+
+    .cal-nav {
+      display: flex;
+      gap: 8px;
+    }
+
+    .cal-nav-btn {
+      padding: 6px 14px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      border: 1px solid var(--cyan);
+      font: italic 900 0.78rem 'Montserrat', sans-serif;
+      cursor: pointer;
+      transform: skewX(-14deg);
+      transition: 0.2s;
+    }
+
+    .cal-nav-btn:hover {
+      background: var(--cyan);
+      color: var(--deep);
+    }
+
+    .cal-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+    }
+
+    .cal-day {
+      position: relative;
+      padding: 12px 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(92, 225, 255, 0.25);
+      text-align: center;
+      cursor: pointer;
+      transform: skewX(-10deg);
+      transition: 0.2s;
+      user-select: none;
+    }
+
+    .cal-day:hover {
+      background: rgba(27, 140, 255, 0.25);
+      border-color: var(--cyan);
+      transform: skewX(-10deg) translateY(-3px);
+    }
+
+    .cal-day.today {
+      border-color: var(--cyan);
+      box-shadow: inset 0 0 0 1px var(--cyan);
+    }
+
+    .cal-day.selected {
+      background: var(--white);
+      color: var(--deep);
+      border-color: var(--white);
+      box-shadow: 6px 6px 0 var(--blue);
+      transform: skewX(-10deg) translateY(-4px);
+    }
+
+    .cal-dow {
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    .cal-day.selected .cal-dow {
+      color: var(--blue);
+    }
+
+    .cal-day.weekend .cal-dow {
+      color: #ff7b9c;
+    }
+
+    .cal-day.selected.weekend .cal-dow {
+      color: #d92653;
+    }
+
+    .cal-num {
+      font-size: 1.45rem;
+      font-weight: 900;
+      font-style: italic;
+      line-height: 1.1;
+    }
+
+    .cal-dots {
+      margin-top: 6px;
+      height: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cal-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--cyan);
+      transform: rotate(45deg);
+    }
+
+    .cal-day.selected .cal-dot {
+      background: var(--blue);
+    }
+
+    /* =========================================================
+       شبكة المحتوى السفلي: بطاقة اليوم + قائمة To-Do Daily
+       ========================================================= */
+    .p3r-workspace {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .day-summary-card {
+      background: rgba(2, 12, 36, 0.9);
+      border: 2px solid rgba(92, 225, 255, 0.45);
+      border-left: 8px solid var(--cyan);
+      box-shadow: 8px 8px 0 rgba(27, 140, 255, 0.35);
+      padding: 22px;
+    }
+
+    .summary-label {
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .summary-date {
+      font-size: 1.9rem;
+      font-weight: 900;
+      font-style: italic;
+      line-height: 1.1;
+      margin-bottom: 14px;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      margin: 10px 0 8px;
+      transform: skewX(-14deg);
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      transition: width 0.3s ease;
+    }
+
+    .progress-text {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ice);
+      margin-bottom: 16px;
+    }
+
+    .p3r-tip {
+      padding: 12px;
+      background: rgba(27, 140, 255, 0.14);
+      border-left: 3px solid var(--blue);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    /* بطاقة قائمة المهام اليومية */
+    .todo-panel {
+      background: rgba(2, 12, 36, 0.92);
+      border: 2px solid rgba(92, 225, 255, 0.5);
+      box-shadow: 12px 12px 0 rgba(27, 140, 255, 0.4);
+      padding: 24px;
+    }
+
+    .todo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(92, 225, 255, 0.25);
+    }
+
+    .todo-header h2 {
+      font-size: 1.45rem;
+      font-weight: 900;
+      font-style: italic;
+      color: var(--white);
+    }
+
+    .todo-header h2 span {
+      color: var(--cyan);
+    }
+
+    .todo-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .todo-input {
+      flex: 1;
+      padding: 13px 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid rgba(92, 225, 255, 0.5);
+      border-left: 7px solid var(--cyan);
+      color: var(--white);
+      font: 700 0.95rem 'Montserrat', sans-serif;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .todo-input:focus {
+      background: var(--white);
+      color: var(--deep);
+      border-color: var(--white);
+    }
+
+    .btn-add {
+      padding: 0 22px;
+      background: var(--cyan);
+      color: var(--deep);
+      border: none;
+      font: italic 900 0.92rem 'Montserrat', sans-serif;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transform: skewX(-12deg);
+      box-shadow: 5px 5px 0 var(--blue);
+      transition: 0.2s;
+    }
+
+    .btn-add:hover {
+      background: var(--white);
+      transform: skewX(-12deg) translateX(3px);
+    }
+
+    .todo-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 6px 13px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--white);
+      border: 1px solid rgba(92, 225, 255, 0.35);
+      font: 800 0.75rem 'Montserrat', sans-serif;
+      cursor: pointer;
+      transform: skewX(-12deg);
+      transition: 0.2s;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--blue);
+      border-color: var(--cyan);
+      color: var(--white);
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .counter {
+      font-size: 0.8rem;
+      font-weight: 900;
+      font-style: italic;
+      color: var(--cyan);
+    }
+
+    .btn-clear {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.6);
+      font: 700 0.74rem 'Montserrat', sans-serif;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .btn-clear:hover {
+      color: var(--cyan);
+    }
+
+    .todo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 15px;
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 5px solid var(--cyan);
+      transition: 0.2s;
+    }
+
+    .todo-item:hover {
+      background: rgba(27, 140, 255, 0.14);
+    }
+
+    .todo-item.completed {
+      opacity: 0.62;
+      border-left-color: #4ade80;
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .todo-left input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .todo-text {
+      font-size: 0.93rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+    }
+
+    .btn-delete {
+      background: transparent;
+      color: #ff6b81;
+      border: 1px solid rgba(255, 107, 129, 0.5);
+      padding: 4px 10px;
+      font: 800 0.72rem 'Montserrat', sans-serif;
+      cursor: pointer;
+      transform: skewX(-10deg);
+      transition: 0.2s;
+    }
+
+    .btn-delete:hover {
+      background: #ff6b81;
+      color: var(--deep);
+    }
+
+    .empty-msg {
+      text-align: center;
+      padding: 28px 12px;
+      color: rgba(255, 255, 255, 0.52);
+      font-size: 0.85rem;
+      font-style: italic;
+    }
+
+    @media (max-width: 900px) {
+      .p3r-workspace {
+        grid-template-columns: 1fr;
+      }
+      .cal-strip {
+        gap: 6px;
+      }
+      .cal-num {
+        font-size: 1.15rem;
+      }
+    }
+
     @media (max-width: 768px) {
-      body { justify-content: center; }
+      body { justify-content: center; padding-top: 90px; }
+      body.p3r-active { padding: 0; }
       .right-panel { width: 100vw; min-width: 0; opacity: 0.9; }
       .login-box { margin-right: 0; }
+      .clock { top: 16px; right: 20px; }
+      .date { font-size: 1.4rem; }
+      .p3r-screen { padding: 18px 14px 36px; }
     }
   </style>
 </head>
@@ -177,20 +848,23 @@
   </svg>
 
   <img class="bg-img" src="download.jpg" alt="" />
+  <div class="p3r-deco"></div>
   <div class="right-panel"></div>
 
+  <!-- ساعة شاشة تسجيل الدخول -->
   <div class="clock">
     <div class="date" id="d">--/-- <span>---</span></div>
     <div class="time" id="t">--:--:--</div>
   </div>
 
-  <div class="login-box">
+  <!-- شاشة البداية وتسجيل الدخول -->
+  <div class="login-box" id="loginBox">
     <div class="header">
       <h1>d4_c12</h1>
       <span>THE O W N E R</span>
     </div>
 
-    <form onsubmit="event.preventDefault(); alert('Welcome back.');">
+    <form id="loginForm">
       <div class="field">
         <label for="u">Email</label>
         <input type="text" id="u" placeholder="Email required" required />
@@ -199,19 +873,420 @@
         <label for="p">PASSCODE</label>
         <input type="password" id="p" placeholder="••••••••" required />
       </div>
-      <button type="submit"><span>CONFIRM</span><span>&#9654;</span></button>
+      <button type="submit" class="btn-primary">
+        <span>CONFIRM</span>
+        <span>&#9654;</span>
+      </button>
     </form>
+
+    <div class="divider">OR CONTINUE WITH</div>
+
+    <button type="button" class="btn-google" id="googleLoginBtn">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+        <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+        <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+        <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+      </svg>
+      <span>Sign in with Google</span>
+    </button>
   </div>
 
+  <!-- =========================================================
+       صفحة P3R: التقويم + المهام اليومية
+       ========================================================= -->
+  <main class="p3r-screen" id="p3rScreen">
+    <!-- HUD العلوي -->
+    <header class="p3r-hud">
+      <div class="p3r-brand">
+        <span class="p3r-tag">PERSONA 3 RELOAD // PLANNER</span>
+        <h1 class="p3r-title">DAILY FOCUS &amp; CALENDAR</h1>
+        <div class="p3r-user-row">
+          <div class="user-pill" id="userBadge">OPERATOR: GUEST</div>
+          <button type="button" class="btn-logout" id="logoutBtn">LOG OUT</button>
+        </div>
+      </div>
+
+      <div class="p3r-status-hud">
+        <div class="hud-period" id="hudPeriod">MORNING</div>
+        <div class="hud-live-time" id="hudClock">--:--:--</div>
+      </div>
+    </header>
+
+    <!-- شريط التقويم بنمط P3R -->
+    <section class="p3r-calendar-box" aria-label="P3R Calendar">
+      <div class="cal-header">
+        <div class="cal-month-title">
+          <span class="cal-month-num" id="calMonthNum">12</span>
+          <span class="cal-month-name" id="calMonthName">DECEMBER 2026</span>
+        </div>
+        <div class="cal-nav">
+          <button type="button" class="cal-nav-btn" id="prevWeekBtn">&#9664; PREV</button>
+          <button type="button" class="cal-nav-btn" id="todayBtn">TODAY</button>
+          <button type="button" class="cal-nav-btn" id="nextWeekBtn">NEXT &#9654;</button>
+        </div>
+      </div>
+
+      <div class="cal-strip" id="calStrip"></div>
+    </section>
+
+    <!-- مساحة العمل: ملخص اليوم + قائمة المهام -->
+    <section class="p3r-workspace">
+      <aside class="day-summary-card">
+        <div class="summary-label">SELECTED DATE</div>
+        <div class="summary-date" id="selectedDateDisplay">12/05 SAT</div>
+
+        <div class="summary-label">DAILY COMPLETION</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progressBarFill"></div>
+        </div>
+        <div class="progress-text" id="progressText">0% COMPLETE (0 / 0)</div>
+
+        <div class="p3r-tip">
+          Select any day on the calendar bar above to view or schedule tasks for that specific date.
+        </div>
+      </aside>
+
+      <div class="todo-panel">
+        <div class="todo-header">
+          <h2>DAILY <span>OBJECTIVES</span></h2>
+        </div>
+
+        <form class="todo-form" id="todoForm">
+          <input
+            type="text"
+            class="todo-input"
+            id="todoInput"
+            placeholder="Add objective for selected date..."
+            autocomplete="off"
+          />
+          <button type="submit" class="btn-add">ADD &#9654;</button>
+        </form>
+
+        <div class="todo-toolbar">
+          <div class="filters">
+            <button type="button" class="filter-btn active" data-filter="all">ALL</button>
+            <button type="button" class="filter-btn" data-filter="active">ACTIVE</button>
+            <button type="button" class="filter-btn" data-filter="completed">COMPLETED</button>
+          </div>
+          <div class="toolbar-right">
+            <span class="counter" id="remainingCount">0 LEFT</span>
+            <button type="button" class="btn-clear" id="clearCompletedBtn">Clear completed</button>
+          </div>
+        </div>
+
+        <ul class="todo-list" id="todoList"></ul>
+      </div>
+    </section>
+  </main>
+
   <script>
-    const days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+    const DAYS_SHORT = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+    const MONTHS_LONG = [
+      "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
+      "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"
+    ];
+
+    const dEl = document.getElementById("d");
+    const tEl = document.getElementById("t");
+    const hudClockEl = document.getElementById("hudClock");
+    const hudPeriodEl = document.getElementById("hudPeriod");
+
+    function getP3RTimePeriod(hour) {
+      if (hour >= 5 && hour < 8) return "EARLY MORNING";
+      if (hour >= 8 && hour < 13) return "MORNING";
+      if (hour >= 13 && hour < 16) return "AFTERNOON";
+      if (hour >= 16 && hour < 19) return "AFTER SCHOOL";
+      if (hour >= 19 && hour < 22) return "EVENING";
+      return "LATE NIGHT";
+    }
+
     const tick = () => {
-      const n = new Date(), p = v => String(v).padStart(2, "0");
-      d.innerHTML = `${p(n.getMonth() + 1)}/${p(n.getDate())} <span>${days[n.getDay()]}</span>`;
-      t.textContent = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
+      const n = new Date();
+      const p = v => String(v).padStart(2, "0");
+      const timeStr = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
+      dEl.innerHTML = `${p(n.getMonth() + 1)}/${p(n.getDate())} <span>${DAYS_SHORT[n.getDay()]}</span>`;
+      tEl.textContent = timeStr;
+      hudClockEl.textContent = timeStr;
+      hudPeriodEl.textContent = getP3RTimePeriod(n.getHours());
     };
     tick();
     setInterval(tick, 1000);
+
+    // مفاتيح التخزين المحلي
+    const SESSION_KEY = "d4_c12_p3r_session";
+    const TODOS_BY_DATE_KEY = "d4_c12_p3r_todos_by_date";
+
+    const loginForm = document.getElementById("loginForm");
+    const googleLoginBtn = document.getElementById("googleLoginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const userBadge = document.getElementById("userBadge");
+
+    const calMonthNum = document.getElementById("calMonthNum");
+    const calMonthName = document.getElementById("calMonthName");
+    const calStrip = document.getElementById("calStrip");
+    const prevWeekBtn = document.getElementById("prevWeekBtn");
+    const nextWeekBtn = document.getElementById("nextWeekBtn");
+    const todayBtn = document.getElementById("todayBtn");
+
+    const selectedDateDisplay = document.getElementById("selectedDateDisplay");
+    const progressBarFill = document.getElementById("progressBarFill");
+    const progressText = document.getElementById("progressText");
+
+    const todoForm = document.getElementById("todoForm");
+    const todoInput = document.getElementById("todoInput");
+    const todoList = document.getElementById("todoList");
+    const remainingCount = document.getElementById("remainingCount");
+    const clearCompletedBtn = document.getElementById("clearCompletedBtn");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+
+    // حالة التقويم والمهام
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let selectedDate = new Date(today);
+    let weekOffset = 0;
+    let currentFilter = "all";
+    let todosByDate = loadAllTodos();
+
+    function formatDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function loadAllTodos() {
+      try {
+        return JSON.parse(localStorage.getItem(TODOS_BY_DATE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveAllTodos() {
+      localStorage.setItem(TODOS_BY_DATE_KEY, JSON.stringify(todosByDate));
+    }
+
+    function getTasksForSelectedDate() {
+      const key = formatDateKey(selectedDate);
+      if (!todosByDate[key]) {
+        todosByDate[key] = [];
+      }
+      return todosByDate[key];
+    }
+
+    function enterP3RPage(username, provider) {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ username, provider }));
+      userBadge.textContent = `OPERATOR: ${username.toUpperCase()} (${provider.toUpperCase()})`;
+      document.body.classList.add("p3r-active");
+      renderCalendar();
+      renderTodos();
+      todoInput.focus();
+    }
+
+    function exitP3RPage() {
+      localStorage.removeItem(SESSION_KEY);
+      document.body.classList.remove("p3r-active");
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const emailVal = document.getElementById("u").value.trim();
+      if (!emailVal) return;
+      enterP3RPage(emailVal, "Email");
+    });
+
+    googleLoginBtn.addEventListener("click", () => {
+      const googleAccount = prompt("Sign in with Google — Enter your Gmail:", "owner.p3r@gmail.com");
+      if (googleAccount === null) return;
+      const cleanName = googleAccount.trim() || "owner.p3r@gmail.com";
+      enterP3RPage(cleanName, "Google");
+    });
+
+    logoutBtn.addEventListener("click", exitP3RPage);
+
+    // رسم شريط التقويم بنمط P3R
+    function renderCalendar() {
+      const p = v => String(v).padStart(2, "0");
+      calMonthNum.textContent = p(selectedDate.getMonth() + 1);
+      calMonthName.textContent = `${MONTHS_LONG[selectedDate.getMonth()]} ${selectedDate.getFullYear()}`;
+      selectedDateDisplay.textContent = `${p(selectedDate.getMonth() + 1)}/${p(selectedDate.getDate())} ${DAYS_SHORT[selectedDate.getDay()]}`;
+
+      calStrip.innerHTML = "";
+
+      const baseStart = new Date(today);
+      baseStart.setDate(today.getDate() - 2 + weekOffset * 7);
+
+      for (let i = 0; i < 7; i++) {
+        const cellDate = new Date(baseStart);
+        cellDate.setDate(baseStart.getDate() + i);
+
+        const cellKey = formatDateKey(cellDate);
+        const isToday = cellKey === formatDateKey(today);
+        const isSelected = cellKey === formatDateKey(selectedDate);
+        const dow = cellDate.getDay();
+        const isWeekend = dow === 0 || dow === 6;
+
+        const dayTasks = todosByDate[cellKey] || [];
+        const dotCount = Math.min(dayTasks.length, 3);
+
+        const card = document.createElement("div");
+        card.className = `cal-day${isToday ? " today" : ""}${isSelected ? " selected" : ""}${isWeekend ? " weekend" : ""}`;
+
+        let dotsHTML = "";
+        for (let d = 0; d < dotCount; d++) {
+          dotsHTML += `<span class="cal-dot"></span>`;
+        }
+
+        card.innerHTML = `
+          <div class="cal-dow">${DAYS_SHORT[dow]}</div>
+          <div class="cal-num">${p(cellDate.getDate())}</div>
+          <div class="cal-dots">${dotsHTML}</div>
+        `;
+
+        card.addEventListener("click", () => {
+          selectedDate = new Date(cellDate);
+          renderCalendar();
+          renderTodos();
+        });
+
+        calStrip.appendChild(card);
+      }
+    }
+
+    prevWeekBtn.addEventListener("click", () => {
+      weekOffset -= 1;
+      renderCalendar();
+    });
+
+    nextWeekBtn.addEventListener("click", () => {
+      weekOffset += 1;
+      renderCalendar();
+    });
+
+    todayBtn.addEventListener("click", () => {
+      weekOffset = 0;
+      selectedDate = new Date(today);
+      renderCalendar();
+      renderTodos();
+    });
+
+    // إدارة المهام اليومية
+    todoForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = todoInput.value.trim();
+      if (!text) return;
+
+      const list = getTasksForSelectedDate();
+      list.unshift({
+        id: Date.now(),
+        text,
+        completed: false
+      });
+
+      saveAllTodos();
+      todoInput.value = "";
+      renderCalendar();
+      renderTodos();
+    });
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderTodos();
+      });
+    });
+
+    clearCompletedBtn.addEventListener("click", () => {
+      const key = formatDateKey(selectedDate);
+      todosByDate[key] = getTasksForSelectedDate().filter(item => !item.completed);
+      saveAllTodos();
+      renderCalendar();
+      renderTodos();
+    });
+
+    function toggleTodo(id) {
+      const key = formatDateKey(selectedDate);
+      todosByDate[key] = getTasksForSelectedDate().map(item =>
+        item.id === id ? { ...item, completed: !item.completed } : item
+      );
+      saveAllTodos();
+      renderCalendar();
+      renderTodos();
+    }
+
+    function deleteTodo(id) {
+      const key = formatDateKey(selectedDate);
+      todosByDate[key] = getTasksForSelectedDate().filter(item => item.id !== id);
+      saveAllTodos();
+      renderCalendar();
+      renderTodos();
+    }
+
+    function renderTodos() {
+      const allForDay = getTasksForSelectedDate();
+      const filtered = allForDay.filter(item => {
+        if (currentFilter === "active") return !item.completed;
+        if (currentFilter === "completed") return item.completed;
+        return true;
+      });
+
+      todoList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        todoList.innerHTML = `<li class="empty-msg">No objectives scheduled for this view.</li>`;
+      } else {
+        filtered.forEach(item => {
+          const li = document.createElement("li");
+          li.className = `todo-item ${item.completed ? "completed" : ""}`;
+
+          const left = document.createElement("label");
+          left.className = "todo-left";
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = item.completed;
+          checkbox.addEventListener("change", () => toggleTodo(item.id));
+
+          const span = document.createElement("span");
+          span.className = "todo-text";
+          span.textContent = item.text;
+
+          left.appendChild(checkbox);
+          left.appendChild(span);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-delete";
+          delBtn.textContent = "DELETE";
+          delBtn.addEventListener("click", () => deleteTodo(item.id));
+
+          li.appendChild(left);
+          li.appendChild(delBtn);
+          todoList.appendChild(li);
+        });
+      }
+
+      const total = allForDay.length;
+      const done = allForDay.filter(t => t.completed).length;
+      const activeCount = total - done;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+      remainingCount.textContent = `${activeCount} LEFT`;
+      progressBarFill.style.width = `${pct}%`;
+      progressText.textContent = `${pct}% COMPLETE (${done} / ${total})`;
+    }
+
+    // استعادة الجلسة عند إعادة فتح الصفحة
+    try {
+      const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY));
+      if (savedSession && savedSession.username) {
+        enterP3RPage(savedSession.username, savedSession.provider || "Session");
+      }
+    } catch {}
   </script>
 
 </body>
